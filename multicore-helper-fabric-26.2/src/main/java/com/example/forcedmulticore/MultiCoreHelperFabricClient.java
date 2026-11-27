@@ -12,7 +12,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 public final class MultiCoreHelperFabricClient implements ClientModInitializer {
-    private static final String VERSION = "1.0.6";
+    private static final String VERSION = "1.0.7";
     private static boolean showF3Info;
 
     public static boolean isF3InfoEnabled() {
@@ -21,6 +21,7 @@ public final class MultiCoreHelperFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientProjectLink.register();
         ClientUpdateChecker updateChecker = new ClientUpdateChecker(VERSION, "26.2", "Fabric");
         updateChecker.start();
         KeyMapping.Category category = KeyMapping.Category.register(

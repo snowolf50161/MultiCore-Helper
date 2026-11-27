@@ -4,7 +4,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '1.0.8'
+version = '1.0.9'
 group = 'com.example.forcedmulticore'
 archivesBaseName = 'forced-multicore-cpu-forge-1.16.5'
 
@@ -59,3 +59,17 @@ jar {
 }
 
 jar.finalizedBy('reobfJar')
+// Package our own existing logo as a normal client texture; no remote assets.
+processResources {
+    from('src/main/resources/forcedmulticore.png') {
+        into 'assets/forcedmulticore/textures/gui'
+        rename { 'project.png' }
+    }
+}
+// The dependency-free behavioral test is a main program, not a JUnit fixture.
+task menuLayoutTest(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'com.example.forcedmulticore.MenuLinkLayoutTest'
+    enableAssertions = true
+}
+check.dependsOn menuLayoutTest

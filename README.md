@@ -15,7 +15,26 @@ Coffee Expansion and unrelated projects are not included.
 
 Enter the desired project and use its Gradle wrapper (`./gradlew build`, or `gradlew.bat build` on Windows). Select the JDK required by that project's build file: legacy Forge generally requires Java 8; modern versions use Java 17, 21 or 25. Consult each project's README and build configuration. Dependencies require internet access; legacy toolchains may need additional setup. This publication does not claim all projects have been freshly rebuilt.
 
-Source represents the local snapshot published on 2026-11-04; it is not a reconstruction of every historic CurseForge binary. Runtime worlds, logs, caches, credentials, third-party mod JARs and development test servers are excluded. Gradle wrapper JARs are build tooling, not bundled game mods.
+Client mod source was synchronized on 2026-11-28 for the project-menu update. All 12 client projects were built and resource-validated; client menu smoke tests covered Forge 1.16.5, 1.19.4, 1.20.1, 26.3 and Fabric 1.21.1. The Paper source remains at the earlier snapshot. This is not a reconstruction of every historic CurseForge binary. Runtime worlds, logs, caches, credentials, third-party mod JARs and development test servers are excluded. Gradle wrapper JARs are build tooling, not bundled game mods.
+
+## Version branches
+
+`main` retains all independent projects. The following version/loader branches start at the matching 2026-11-28 source snapshot and retain the same directory layout; enter the named project directory before building.
+
+| Branch | Project directory | Mod version |
+| --- | --- | --- |
+| forge-1.7.10 | multicore-helper-forge-1.7.10 | 1.0.8 |
+| forge-1.12.2 | multicore-helper-forge-1.12.2 | 1.0.6 |
+| forge-1.16.5 | forced-multicore-forge-1.16.5 | 1.0.9 |
+| forge-1.19.4 | multicore-helper-forge-1.19.4 | 1.0.2 |
+| forge-1.20.1 | multicore-helper-forge-1.20.1 | 1.0.9 |
+| forge-26.3 | multicore-helper-forge-26.3 | 1.0.2 |
+| fabric-1.21.1 | multicore-helper-fabric-1.21.1 | 1.0.2 |
+| fabric-1.21.8 | multicore-helper-fabric-1.21.8 | 1.0.7 |
+| fabric-26.2 | multicore-helper-fabric-26.2 | 1.0.7 |
+| fabric-26.3 | multicore-helper-fabric-26.3 | 1.0.3 |
+| neoforge-1.21.1 | multicore-helper-neoforge-1.21.1 | 1.0.7 |
+| neoforge-26.3 | multicore-helper-neoforge-26.3 | 1.0.2 |
 
 ## Safety
 

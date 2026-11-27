@@ -9,3 +9,4 @@ achievement.forcedmulticore.oh_my_pc.desc=你的 CPU 有 4 秒鐘可以準備。
 achievement.forcedmulticore.oh_no=OH NOOOOOO!
 achievement.forcedmulticore.oh_no.desc=這不在效能測試計畫裡。
 message.forcedmulticore.update_available=[MultiCore Helper] 有可用更新：%s -> %s。CurseForge：
+menu.forcedmulticore.project=MultiCore Helper 專案 | snowolf50161 | CurseForge

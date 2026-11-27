@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class MultiCoreHelperFabricClient implements ClientModInitializer {
-    private static final String VERSION = "1.0.6";
+    private static final String VERSION = "1.0.7";
     private static boolean showF3Info;
 
     public static boolean isF3InfoEnabled() {
@@ -20,6 +20,7 @@ public final class MultiCoreHelperFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientProjectLink.register();
         ClientUpdateChecker updateChecker = new ClientUpdateChecker(VERSION, "1.21.8", "Fabric");
         updateChecker.start();
         KeyBinding toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(

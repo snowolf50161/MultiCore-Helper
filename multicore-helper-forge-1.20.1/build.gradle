@@ -4,7 +4,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '1.0.7'
+version = '1.0.9'
 group = 'com.example.forcedmulticore'
 base {
     archivesName = 'multicore-helper-forge-1.20.1'
@@ -75,3 +75,11 @@ tasks.named('jar', Jar).configure {
 }
 
 jar.finalizedBy('reobfJar')
+
+tasks.register('menuLayoutTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.forcedmulticore.MenuLinkLayoutTest'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn 'menuLayoutTest' }

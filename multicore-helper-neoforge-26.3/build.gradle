@@ -175,6 +175,18 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
+// Dependency-free behavioral layout regression test; assertions are required.
+tasks.register('menuLinkLayoutTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.forcedmulticore.MenuLinkLayoutTest'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn tasks.named('menuLinkLayoutTest') }
+
+// Tests run through the assertion-enabled JavaExec task above, not JUnit.
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }
+
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
 idea {
     module {

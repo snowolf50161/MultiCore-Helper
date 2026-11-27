@@ -43,5 +43,5 @@ Use Java 21:
 The built jar is in:
 
 ```text
-build/libs/multicore-helper-fabric-1.21.8-1.0.0.jar
+build/libs/multicore-helper-fabric-1.21.8-1.0.7.jar
 ```

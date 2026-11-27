@@ -9,3 +9,4 @@ achievement.forcedmulticore.oh_my_pc.desc=Your CPU has 4 seconds to prepare.
 achievement.forcedmulticore.oh_no=OH NOOOOOO!
 achievement.forcedmulticore.oh_no.desc=This was not part of the benchmark.
 message.forcedmulticore.update_available=[MultiCore Helper] Update available: %s -> %s. CurseForge:
+menu.forcedmulticore.project=MultiCore Helper project | snowolf50161 | CurseForge

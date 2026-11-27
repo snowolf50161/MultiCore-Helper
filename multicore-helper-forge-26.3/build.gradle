@@ -9,7 +9,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.17,8)'
 }
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'com.example.forcedmulticore'
 
 base {
@@ -64,3 +64,15 @@ tasks.withType(JavaCompile).configureEach {
     // This is done by default in Java 18+, but this ensures it no matter the Java or Gradle version
     options.encoding = 'UTF-8'
 }
+
+// Dependency-free layout regression test, also run by build/check.
+tasks.register('menuLinkLayoutTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.forcedmulticore.MenuLinkLayoutTest'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn tasks.named('menuLinkLayoutTest') }
+
+// Tests run through the assertion-enabled JavaExec task above, not JUnit.
+tasks.named('test', Test) { failOnNoDiscoveredTests = false }

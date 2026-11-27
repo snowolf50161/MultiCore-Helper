@@ -60,7 +60,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Mod(MultiCoreHelperNeoForge.MOD_ID)
 public final class MultiCoreHelperNeoForge {
     public static final String MOD_ID = "forcedmulticore";
-    public static final String VERSION = "1.0.6";
+    public static final String VERSION = "1.0.7";
 
     private static final String FORK_JOIN_PARALLELISM = "java.util.concurrent.ForkJoinPool.common.parallelism";
     private static final String NETTY_EVENT_LOOP_THREADS = "io.netty.eventLoopThreads";

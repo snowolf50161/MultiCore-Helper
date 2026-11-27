@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '1.0.2'
+version = '1.0.3'
 group = 'com.example.forcedmulticore'
 base {
     archivesName = 'multicore-helper-fabric-26.3'
@@ -30,8 +30,27 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
+    // Reuse our bundled project icon without any network image fetching.
+    from('src/main/resources/forcedmulticore.png') {
+        into 'assets/forcedmulticore/textures/gui'
+        rename { 'project.png' }
+    }
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
     }
+}
+
+tasks.register('menuLayoutTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'com.example.forcedmulticore.MenuLinkLayoutTest'
+    enableAssertions = true
+}
+check.dependsOn menuLayoutTest
+
+// Behavioral assertions run above without adding a JUnit dependency.
+tasks.named('test') {
+    exclude '**/MenuLinkLayoutTest.class'
+    failOnNoDiscoveredTests = false
 }

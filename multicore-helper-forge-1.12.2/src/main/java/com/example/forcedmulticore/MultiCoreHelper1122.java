@@ -22,7 +22,7 @@ import java.util.List;
 public final class MultiCoreHelper1122 {
     public static final String MOD_ID = "forcedmulticore";
     public static final String MOD_NAME = "MultiCore Helper";
-    public static final String VERSION = "1.0.5";
+    public static final String VERSION = "1.0.6";
     static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     private CommonConfig config = CommonConfig.defaults();
@@ -40,6 +40,7 @@ public final class MultiCoreHelper1122 {
     public void init(FMLInitializationEvent event) {
         FMLCommonHandler.instance().bus().register(this);
         if (event.getSide().isClient()) {
+            MinecraftForge.EVENT_BUS.register(new ClientProjectLink());
             MinecraftForge.EVENT_BUS.register(new LegacyDebugOverlay(this));
         }
     }

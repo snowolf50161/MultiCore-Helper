@@ -58,7 +58,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Mod(ForcedMultiCoreMod.MOD_ID)
 public final class ForcedMultiCoreMod {
     public static final String MOD_ID = "forcedmulticore";
-    public static final String VERSION = "1.0.8";
+    public static final String VERSION = "1.0.9";
     private static final String FORK_JOIN_PARALLELISM = "java.util.concurrent.ForkJoinPool.common.parallelism";
     private static final String NETTY_EVENT_LOOP_THREADS = "io.netty.eventLoopThreads";
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);

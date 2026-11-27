@@ -58,7 +58,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Mod(MultiCoreHelperForge.MOD_ID)
 public final class MultiCoreHelperForge {
     public static final String MOD_ID = "forcedmulticore";
-    public static final String VERSION = "1.0.1";
+    public static final String VERSION = "1.0.2";
 
     private static final String FORK_JOIN_PARALLELISM = "java.util.concurrent.ForkJoinPool.common.parallelism";
     private static final String NETTY_EVENT_LOOP_THREADS = "io.netty.eventLoopThreads";
@@ -106,16 +106,15 @@ public final class MultiCoreHelperForge {
         ITEMS.register(modBusGroup);
         CREATIVE_TABS.register(modBusGroup);
         context.registerConfig(ModConfig.Type.COMMON, COMMON_SPEC);
-        FMLCommonSetupEvent.getBus(modBusGroup).addListener(this::onCommonSetup);
-        MinecraftForge.EVENT_BUS.register(this);
-        MinecraftForge.EVENT_BUS.register(new TntAdvancementTracker());
-    }
-
-    private void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> {
+        // Keep lifecycle callbacks out of the object scanned by the strict
+        // gameplay event bus. Synthetic lambdas are excluded by that scanner.
+        FMLCommonSetupEvent.getBus(modBusGroup).addListener(event -> event.enqueueWork(() -> {
             lastReport = applyTuning();
             LOGGER.info("[MultiCore Helper] {}", lastReport.toLogLine());
-        });
+        }));
+        MinecraftForge.EVENT_BUS.register(this);
+        net.minecraftforge.event.entity.EntityJoinLevelEvent.BUS.addListener(
+                new TntAdvancementTracker()::onEntityJoin);
     }
 
     @SubscribeEvent
@@ -280,7 +279,7 @@ public final class MultiCoreHelperForge {
 
     }
 
-    @Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    @Mod.EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
     public static final class ClientModEvents {
         @SubscribeEvent
         public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {

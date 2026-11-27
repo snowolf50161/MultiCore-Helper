@@ -2,6 +2,10 @@
 Installation information
 =======
 
+MultiCore Helper 1.0.2 for NeoForge 26.3.
+Release JAR: `build/libs/multicore-helper-neoforge-26.3-1.0.2.jar`.
+See [CHANGELOG.md](CHANGELOG.md) for the confirmed-link menu icon port.
+
 This template repository can be directly cloned to get you started with a new
 mod. Simply create a new repository cloned from this one, by following the
 instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).

@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
 
 public final class MultiCoreHelperFabricClient implements ClientModInitializer {
-    private static final String VERSION = "1.0.2";
+    private static final String VERSION = "1.0.3";
     private static boolean showF3Info;
 
     public static boolean isF3InfoEnabled() {
@@ -20,6 +20,7 @@ public final class MultiCoreHelperFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientProjectLink.register();
         ClientUpdateChecker updateChecker = new ClientUpdateChecker(VERSION, "26.3", "Fabric");
         updateChecker.start();
         KeyMapping.Category category = KeyMapping.Category.register(

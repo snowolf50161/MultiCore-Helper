@@ -24,7 +24,7 @@ Install JDK 8, then run:
 The built jar will be in:
 
 ```text
-build/libs/forced-multicore-cpu-forge-1.16.5-1.0.0.jar
+build/libs/forced-multicore-cpu-forge-1.16.5-1.0.9.jar
 ```
 
 ## Config
@@ -66,3 +66,5 @@ Entity pressure commands:
 ```
 
 `entities` shows total loaded entities and the most common entity types. `cleanup` removes dropped items and XP orbs up to the configured manual limit.
+Current release: `1.0.9`. The title menu includes a local project icon beside the bottom button row (omitted when cramped), with a localized tooltip and mandatory external-link confirmation. See [CHANGELOG.md](CHANGELOG.md).
+

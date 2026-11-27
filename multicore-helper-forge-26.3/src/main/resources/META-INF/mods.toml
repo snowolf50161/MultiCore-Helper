@@ -10,7 +10,7 @@ issueTrackerURL="https://www.curseforge.com/minecraft/mc-mods/multicore-helper"
 
 [[mods]]
 modId="forcedmulticore"
-version="1.0.1"
+version="1.0.2"
 displayName="MultiCore Helper"
 #updateJSONURL="https://example.com/updates.json" #optional
 displayURL="https://www.curseforge.com/minecraft/mc-mods/multicore-helper"

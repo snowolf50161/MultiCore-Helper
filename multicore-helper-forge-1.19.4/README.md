@@ -1,6 +1,8 @@
 # MultiCore Helper — Forge 1.19.4
 
-Version 1.0.1. Author: snowolf50161. Java 17, Minecraft 1.19.4, Forge 45.1.0 through 45.x. Independent port of the Forge 1.20.1 safe-mode branch; not Fabric, NeoForge, Paper or Folia.
+Version 1.0.2. Author: snowolf50161. Java 17, Minecraft 1.19.4, Forge 45.1.0 through 45.x. Independent port of the Forge 1.20.1 safe-mode branch; not Fabric, NeoForge, Paper or Folia.
+
+Includes a local project-icon link aligned to the title screen's bottom button row. Clicking opens an external-link confirmation before visiting CurseForge. No donation link or remote artwork. Custom menu layouts without room on that row omit the icon.
 
 ## Retained features
 
@@ -15,7 +17,7 @@ Version 1.0.1. Author: snowolf50161. Java 17, Minecraft 1.19.4, Forge 45.1.0 thr
 ## Build
 
 Select a Java 17 JDK, then `./gradlew.bat build --max-workers=2`.
-Release: `build/libs/multicore-helper-forge-1.19.4-1.0.1.jar`. Previous 1.0.0 is retained.
+Release: `build/libs/multicore-helper-forge-1.19.4-1.0.2.jar`. Previous 1.0.0 and 1.0.1 are retained.
 
 ## Port-specific changes
 

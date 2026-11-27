@@ -32,5 +32,5 @@ gradlew.bat build
 Output:
 
 ```text
-build/libs/multicore-helper-neoforge-1.21.1-1.0.0.jar
+build/libs/multicore-helper-neoforge-1.21.1-1.0.7.jar
 ```

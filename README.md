@@ -10,8 +10,6 @@ Adaptive worker counts, CPU/entity diagnostics, a configurable debug overlay, up
 
 Choose exactly one edition matching Minecraft **and** loader. Releases provide JARs, changelogs and SHA256. Automatic Source code archives are **not installable mods**.
 
-GitHub release pages and attachments are being backfilled. Until an entry is published, use the CurseForge downloads above.
-
 | Minecraft | Loader | Mod | Java | Source branch | Release tag |
 | --- | --- | --- | --- | --- | --- |
 | 1.7.10 | Forge | 1.0.8 | 8 | [forge-1.7.10](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.7.10) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.7.10-v1.0.8) |

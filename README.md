@@ -1,47 +1,50 @@
 # MultiCore Helper
 
-Public source snapshot of MultiCore Helper by **snowolf50161**, organized by Minecraft version and loader. Each directory is an independent Gradle project, not one combined build.
+Safe, bounded background snapshot analysis and diagnostics for Minecraft Java, by **snowolf50161**.
 
-## Projects
+[CurseForge downloads](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [GitHub Releases](https://github.com/snowolf50161/MultiCore-Helper/releases) · [Report a bug](https://github.com/snowolf50161/MultiCore-Helper/issues/new/choose)
 
-- Forge: 1.7.10, 1.12.2, 1.16.5 (directory `forced-multicore-forge-1.16.5`), 1.19.4, 1.20.1, 26.3
-- Fabric: 1.21.1, 1.21.8, 26.2, 26.3
-- NeoForge: 1.21.1, 26.3
-- Paper plugin: 26.3 (not a client mod or Folia plugin)
+Adaptive worker counts, CPU/entity diagnostics, a configurable debug overlay, update notifications and TNT-themed advancements. Workers analyze captured snapshots; this is **not a fully multithreaded Minecraft engine**. Performance gains depend on workload and are not guaranteed.
 
-Coffee Expansion and unrelated projects are not included.
+## Downloads and source / 下載與原始碼
+
+Choose exactly one edition matching Minecraft **and** loader. Releases provide JARs, changelogs and SHA256. Automatic Source code archives are **not installable mods**.
+
+| Minecraft | Loader | Mod | Java | Source branch | Release tag |
+| --- | --- | --- | --- | --- | --- |
+| 1.7.10 | Forge | 1.0.8 | 8 | [forge-1.7.10](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.7.10) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.7.10-v1.0.8) |
+| 1.12.2 | Forge | 1.0.6 | 8 | [forge-1.12.2](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.12.2) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.12.2-v1.0.6) |
+| 1.16.5 | Forge | 1.0.9 | 8 | [forge-1.16.5](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.16.5) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.16.5-v1.0.9) |
+| 1.19.4 | Forge | 1.0.2 | 17 | [forge-1.19.4](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.19.4) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.19.4-v1.0.2) |
+| 1.20.1 | Forge | 1.0.9 | 17 | [forge-1.20.1](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.20.1) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.20.1-v1.0.9) |
+| 1.21.1 | Fabric | 1.0.2 | 21 | [fabric-1.21.1](https://github.com/snowolf50161/MultiCore-Helper/tree/fabric-1.21.1) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/fabric-1.21.1-v1.0.2) |
+| 1.21.1 | NeoForge | 1.0.7 | 21 | [neoforge-1.21.1](https://github.com/snowolf50161/MultiCore-Helper/tree/neoforge-1.21.1) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/neoforge-1.21.1-v1.0.7) |
+| 1.21.8 | Fabric | 1.0.7 | 21 | [fabric-1.21.8](https://github.com/snowolf50161/MultiCore-Helper/tree/fabric-1.21.8) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/fabric-1.21.8-v1.0.7) |
+| 26.2 | Fabric | 1.0.7 | 25 | [fabric-26.2](https://github.com/snowolf50161/MultiCore-Helper/tree/fabric-26.2) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/fabric-26.2-v1.0.7) |
+| 26.2 | Forge | 1.0.0 | 25 | [forge-26.2](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-26.2) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-26.2-v1.0.0) |
+| 26.2 | NeoForge | 1.0.0 | 25 | [neoforge-26.2](https://github.com/snowolf50161/MultiCore-Helper/tree/neoforge-26.2) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/neoforge-26.2-v1.0.0) |
+| 26.3 | Fabric | 1.0.3 | 25 | [fabric-26.3](https://github.com/snowolf50161/MultiCore-Helper/tree/fabric-26.3) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/fabric-26.3-v1.0.3) |
+| 26.3 | Forge | 1.0.2 | 25 | [forge-26.3](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-26.3) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-26.3-v1.0.2) |
+| 26.3 | NeoForge | 1.0.2 | 25 | [neoforge-26.3](https://github.com/snowolf50161/MultiCore-Helper/tree/neoforge-26.3) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/neoforge-26.3-v1.0.2) |
+
+請依「遊戲版本＋Loader」選擇 JAR，勿同時安裝多個版本。正式世界使用前請先備份，並在獨立實例測試。
+
+## Repository layout
+
+`main` retains the full source catalog, with one independent Gradle project per directory. Version branches contain **only their edition at the repository root**, ready to build. Tags pin release source. Old commits remain in history.
+
+On main the 1.16.5 directory is `forced-multicore-forge-1.16.5`. Paper 26.3 source remains under `multicore-helper-paper-26.3`; it is not a client mod or Folia build and is outside this client release batch. Coffee Expansion is not included.
 
 ## Building
 
-Enter the desired project and use its Gradle wrapper (`./gradlew build`, or `gradlew.bat build` on Windows). Select the JDK required by that project's build file: legacy Forge generally requires Java 8; modern versions use Java 17, 21 or 25. Consult each project's README and build configuration. Dependencies require internet access; legacy toolchains may need additional setup. This publication does not claim all projects have been freshly rebuilt.
+Select the JDK listed above and run `./gradlew build` (Windows: `gradlew.bat build`). On main, enter the matching project directory first. Legacy toolchains may need extra setup; inspect the project build files. Dependencies require internet access.
 
-Client mod source was synchronized on 2026-11-28 for the project-menu update. All 12 client projects were built and resource-validated; client menu smoke tests covered Forge 1.16.5, 1.19.4, 1.20.1, 26.3 and Fabric 1.21.1. The Paper source remains at the earlier snapshot. This is not a reconstruction of every historic CurseForge binary. Runtime worlds, logs, caches, credentials, third-party mod JARs and development test servers are excluded. Gradle wrapper JARs are build tooling, not bundled game mods.
+## Validation and bug reports
 
-## Version branches
+26.2 Forge/NeoForge passed builds, layout/resource checks, client menu/link-confirmation smoke tests and isolated dedicated-server diagnostics/save/stop tests; see their VALIDATION.md. Earlier releases have different runtime coverage. No universal modpack compatibility or FPS benchmark is claimed.
 
-`main` retains all independent projects. The following version/loader branches start at the matching 2026-11-28 source snapshot and retain the same directory layout; enter the named project directory before building.
-
-| Branch | Project directory | Mod version |
-| --- | --- | --- |
-| forge-1.7.10 | multicore-helper-forge-1.7.10 | 1.0.8 |
-| forge-1.12.2 | multicore-helper-forge-1.12.2 | 1.0.6 |
-| forge-1.16.5 | forced-multicore-forge-1.16.5 | 1.0.9 |
-| forge-1.19.4 | multicore-helper-forge-1.19.4 | 1.0.2 |
-| forge-1.20.1 | multicore-helper-forge-1.20.1 | 1.0.9 |
-| forge-26.3 | multicore-helper-forge-26.3 | 1.0.2 |
-| fabric-1.21.1 | multicore-helper-fabric-1.21.1 | 1.0.2 |
-| fabric-1.21.8 | multicore-helper-fabric-1.21.8 | 1.0.7 |
-| fabric-26.2 | multicore-helper-fabric-26.2 | 1.0.7 |
-| fabric-26.3 | multicore-helper-fabric-26.3 | 1.0.3 |
-| neoforge-1.21.1 | multicore-helper-neoforge-1.21.1 | 1.0.7 |
-| neoforge-26.3 | multicore-helper-neoforge-26.3 | 1.0.2 |
-
-## Safety
-
-Background workers analyze snapshots; this is not a full multithreaded Minecraft engine. Back up worlds and test on a separate instance before deployment. Performance improvements depend on workload and are not guaranteed.
+Include Minecraft/loader/mod/Java versions, reproduction steps, expected/actual behavior and relevant logs when reporting a bug. Remove tokens, account details and private server addresses before posting logs.
 
 ## License
 
-Project code is provided under the MIT license in `LICENSE`. Retain third-party license notices, including any Gradle/loader template notices. See each project for implementation details.
-
-[CurseForge project](https://www.curseforge.com/minecraft/mc-mods/multicore-helper)
+MIT; see [LICENSE](LICENSE). Retain applicable copyright and third-party notices. Menu assets use our bundled icon, not the CurseForge logo. No donation links or remote menu images are required.

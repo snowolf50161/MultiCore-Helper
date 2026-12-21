@@ -1,3 +1,8 @@
+# 1.0.7
+
+- Use Minecraft's tracked rendering state for the title-menu CPU button to address the FancyMenu hidden-customization-buttons rendering issue (GitHub #2).
+- Preserve the bundled icon, layout and external-link confirmation.
+
 # 1.0.6
 
 - Add a client-only 20x20 title-menu project button using the bundled forcedmulticore.png icon.

@@ -1,0 +1,28 @@
+name: Validate source catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check edition layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          for loader in forge fabric neoforge paper; do
+            test -d "versions/$loader"
+            for edition in "versions/$loader"/*; do
+              test -f "$edition/build.gradle" || test -f "$edition/build.gradle.kts"
+              test -f "$edition/settings.gradle" || test -f "$edition/settings.gradle.kts"
+              test -d "$edition/src/main"
+            done
+          done
+          test -f branding/logo.png
+          test -f docs/versions.md
+          test -f LICENSE

@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest an improvement for MultiCore Helper
+body:
+  - type: input
+    id: edition
+    attributes:
+      label: Minecraft version and loader
+      description: Specify the affected edition, or say that the idea applies to all editions.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Describe the problem and the proposed behavior.
+    validations:
+      required: true

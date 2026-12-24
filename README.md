@@ -30,6 +30,10 @@ MultiCore Helper is a Minecraft performance utility maintained by **snowolf50161
 
 Choose a JAR matching both your Minecraft version and loader. Do not install the GitHub-generated source archives as mods. Back up worlds and test compatibility in an independent instance before updating a production world.
 
+## Community
+
+[Join the MultiCore Helper Discord](https://discord.gg/WTvKxxzWAq) for questions, feedback, and community discussion.
+
 ## Documentation
 
 - [Installation and compatibility](docs/installation.md)

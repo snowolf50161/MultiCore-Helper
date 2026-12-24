@@ -13,7 +13,7 @@ Choose exactly one edition matching Minecraft **and** loader. Releases provide J
 | Minecraft | Loader | Mod | Java | Source branch | Release tag |
 | --- | --- | --- | --- | --- | --- |
 | 1.7.10 | Forge | 1.0.8 | 8 | [forge-1.7.10](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.7.10) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.7.10-v1.0.8) |
-| 1.12.2 | Forge | 1.0.7 | 8 | [forge-1.12.2](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.12.2) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.12.2-v1.0.7) |
+| 1.12.2 | Forge | 1.0.8 | 8 | [forge-1.12.2](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.12.2) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.12.2-v1.0.8) |
 | 1.16.5 | Forge | 1.0.9 | 8 | [forge-1.16.5](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.16.5) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.16.5-v1.0.9) |
 | 1.19.4 | Forge | 1.0.2 | 17 | [forge-1.19.4](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.19.4) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.19.4-v1.0.2) |
 | 1.20.1 | Forge | 1.0.9 | 17 | [forge-1.20.1](https://github.com/snowolf50161/MultiCore-Helper/tree/forge-1.20.1) | [Download](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.20.1-v1.0.9) |

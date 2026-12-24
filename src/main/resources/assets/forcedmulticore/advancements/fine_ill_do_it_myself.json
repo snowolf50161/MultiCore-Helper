@@ -1,5 +1,6 @@
 {
   "display": {
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
     "icon": { "item": "forcedmulticore:cpu_core" },
     "title": { "translate": "advancements.forcedmulticore.fine_ill_do_it_myself.title" },
     "description": { "translate": "advancements.forcedmulticore.fine_ill_do_it_myself.description" },

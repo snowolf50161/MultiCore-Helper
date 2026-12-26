@@ -2,6 +2,13 @@
 
 Each Minecraft/loader edition has its own release history and independent mod version. See the [release archive](https://github.com/snowolf50161/MultiCore-Helper/releases) and [version catalog](docs/versions.md) for edition-specific changes.
 
+## Fabric 1.20.1 — 1.1.0
+
+- First standalone Fabric build for Minecraft 1.20.1 on Java 17.
+- Includes adaptive background workers, CPU and entity-pressure diagnostics, manual cleanup controls, and TNT advancements.
+- Adds a bounded, read-only compute API for add-ons.
+- See [release notes](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/fabric-1.20.1-v1.1.0).
+
 ## Forge 1.12.2 — 1.0.8
 
 - Fix a crash when opening Advancements by adding the missing vanilla stone background to the root advancement.

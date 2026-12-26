@@ -1,0 +1,44 @@
+plugins {
+    id 'fabric-loom' version '1.14.10'
+}
+
+version = '1.1.0'
+group = 'com.example.forcedmulticore'
+base { archivesName = 'multicore-helper-fabric-1.20.1' }
+
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.20.1'
+    mappings 'net.fabricmc:yarn:1.20.1+build.10:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.17.3'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.13+1.20.1'
+}
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach { options.release = 17 }
+processResources {
+    from('src/main/resources/forcedmulticore.png') {
+        into 'assets/forcedmulticore/textures/gui'
+        rename { 'project.png' }
+    }
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+jar { from('LICENSE'); from('NOTICE.md') }
+tasks.register('apiTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.forcedmulticore.api.v1.HelperApiTest'
+    enableAssertions = true
+}
+tasks.register('menuLayoutTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.example.forcedmulticore.MenuLinkLayoutTest'
+    enableAssertions = true
+}
+check.dependsOn apiTest, menuLayoutTest
+tasks.named('test') { enabled = false }
+dependencyLocking { lockAllConfigurations() }

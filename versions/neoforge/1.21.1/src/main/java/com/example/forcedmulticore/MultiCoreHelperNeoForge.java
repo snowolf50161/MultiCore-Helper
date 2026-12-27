@@ -60,7 +60,8 @@ import java.util.concurrent.atomic.AtomicLong;
 @Mod(MultiCoreHelperNeoForge.MOD_ID)
 public final class MultiCoreHelperNeoForge {
     public static final String MOD_ID = "forcedmulticore";
-    public static final String VERSION = "1.0.7";
+    public static final String VERSION = "1.0.8";
+    private static final int ANALYSIS_QUEUE_CAPACITY = 64;
 
     private static final String FORK_JOIN_PARALLELISM = "java.util.concurrent.ForkJoinPool.common.parallelism";
     private static final String NETTY_EVENT_LOOP_THREADS = "io.netty.eventLoopThreads";
@@ -159,7 +160,7 @@ public final class MultiCoreHelperNeoForge {
                     workerThreads,
                     30L,
                     TimeUnit.SECONDS,
-                    new LinkedBlockingQueue<>(64),
+                    new LinkedBlockingQueue<>(ANALYSIS_QUEUE_CAPACITY),
                     new NamedThreadFactory());
             newPool.allowCoreThreadTimeOut(true);
             workerPool = newPool;
@@ -289,7 +290,7 @@ public final class MultiCoreHelperNeoForge {
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
-        if (!serverActive) {
+        if (!serverActive || !CONFIG.enabled.get()) {
             return;
         }
         serverTicks++;
@@ -326,10 +327,11 @@ public final class MultiCoreHelperNeoForge {
 
         analysisRunning.set(true);
         long startNanos = System.nanoTime();
-        List<List<EntitySnapshot>> batches = partition(snapshots, Math.max(1, CONFIG.entityBatchSize.get()));
+        List<List<EntitySnapshot>> batches = partition(List.copyOf(snapshots), CONFIG.entityBatchSize.get());
         adaptWorkerCount(pool, batches.size());
         List<CompletableFuture<PartialAnalysisResult>> futures = new ArrayList<>();
 
+        boolean allSubmitted = true;
         for (List<EntitySnapshot> batch : batches) {
             try {
                 CompletableFuture<PartialAnalysisResult> future = CompletableFuture
@@ -343,7 +345,9 @@ public final class MultiCoreHelperNeoForge {
                 futures.add(future);
                 jobsSubmitted.incrementAndGet();
             } catch (RejectedExecutionException rejected) {
-                LOGGER.debug("[MultiCore Helper] Skipped entity analysis while worker pool was stopping");
+                allSubmitted = false;
+                LOGGER.debug("[MultiCore Helper] Discarding incomplete entity analysis: executor {}",
+                        pool.isShutdown() ? "is stopping" : "rejected a batch");
                 break;
             }
         }
@@ -353,16 +357,26 @@ public final class MultiCoreHelperNeoForge {
             return;
         }
 
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).whenComplete((ignored, throwable) -> {
-            try {
+        boolean completePass = allSubmitted;
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture<?>[0])).whenComplete((ignored, throwable) ->
+                finishAnalysis(pool, futures, completePass && throwable == null, startNanos));
+    }
+
+    private static synchronized void finishAnalysis(ExecutorService pool,
+            List<CompletableFuture<PartialAnalysisResult>> futures, boolean completePass, long startNanos) {
+        if (workerPool != pool) {
+            return;
+        }
+        try {
+            if (completePass) {
                 ParallelAnalysisResult merged = ParallelAnalysisResult.merge(futures);
                 lastAnalysisResult = merged;
                 snapshotsProcessed.addAndGet(merged.entityCount);
                 lastAnalysisNanos.set(System.nanoTime() - startNanos);
-            } finally {
-                analysisRunning.set(false);
             }
-        });
+        } finally {
+            analysisRunning.set(false);
+        }
     }
 
     private static int sendEntityStatus(CommandSourceStack source) {
@@ -407,15 +421,27 @@ public final class MultiCoreHelperNeoForge {
     }
 
     private static int cleanupLooseEntities(MinecraftServer server, int maxToRemove) {
-        AtomicInteger removed = new AtomicInteger();
-        server.getAllLevels().forEach(level -> level.getAllEntities().forEach(entity -> {
-            if (removed.get() >= maxToRemove || !isLooseEntity(entity)) {
-                return;
+        List<Entity> candidates = new ArrayList<>();
+        collect:
+        for (var level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (candidates.size() >= maxToRemove) {
+                    break collect;
+                }
+                if (isLooseEntity(entity) && !entity.isRemoved()) {
+                    candidates.add(entity);
+                }
             }
-            entity.discard();
-            removed.incrementAndGet();
-        }));
-        return removed.get();
+        }
+        // Discard mutates the live entity lookup; no lookup iterator is active here.
+        int removed = 0;
+        for (Entity entity : candidates) {
+            if (!entity.isRemoved()) {
+                entity.discard();
+                removed++;
+            }
+        }
+        return removed;
     }
 
     private static boolean isLooseEntity(Entity entity) {
@@ -441,6 +467,8 @@ public final class MultiCoreHelperNeoForge {
 
     private static List<List<EntitySnapshot>> partition(List<EntitySnapshot> snapshots, int batchSize) {
         List<List<EntitySnapshot>> batches = new ArrayList<>();
+        // Keep even the most aggressive configuration within the bounded queue.
+        batchSize = Math.max(batchSize, Math.ceilDiv(snapshots.size(), ANALYSIS_QUEUE_CAPACITY));
         for (int index = 0; index < snapshots.size(); index += batchSize) {
             batches.add(snapshots.subList(index, Math.min(snapshots.size(), index + batchSize)));
         }
@@ -621,13 +649,13 @@ public final class MultiCoreHelperNeoForge {
 
         private CommonConfig(ModConfigSpec.Builder builder) {
             builder.push("cpu");
-            enabled = builder.comment("Enable safe multicore tuning hints.").define("enabled", true);
+            enabled = builder.comment("Enable periodic server diagnostics and automatic cleanup. Explicit admin commands remain available. Restart the server to re-enable workers.").define("enabled", true);
             workerThreads = builder.comment("Number of worker threads to request. Set to 0 to auto-detect CPU cores.").defineInRange("workerThreads", 0, 0, 256);
             reserveThreadsForSystem = builder.comment("Legacy setting. Safe automatic mode uses at most half the logical processors.").defineInRange("reserveThreadsForSystem", 2, 0, 64);
             maxWorkerThreads = builder.comment("Requested limit; safe mode always caps Helper workers at 4.").defineInRange("maxWorkerThreads", 4, 1, 256);
             tuneForkJoinPool = builder.comment("Legacy setting; global ForkJoin tuning is disabled in safe mode.").define("tuneForkJoinPool", false);
             tuneNettyThreads = builder.comment("Legacy setting; global Netty tuning is disabled in safe mode.").define("tuneNettyThreads", false);
-            overrideExistingProperties = builder.comment("Override JVM -D properties if they already exist.").define("overrideExistingProperties", false);
+            overrideExistingProperties = builder.comment("Legacy setting; retained for config compatibility and ignored. JVM properties are not overridden.").define("overrideExistingProperties", false);
             preWarmCommonPool = builder.comment("Legacy setting; common-pool prewarming is disabled in safe mode.").define("preWarmCommonPool", false);
             builder.pop();
 
@@ -635,7 +663,7 @@ public final class MultiCoreHelperNeoForge {
             parallelEntityAnalysis = builder.comment("Run a real multi-threaded entity snapshot analysis on worker threads. World data is captured on the server thread; workers only process immutable snapshots.").define("parallelEntityAnalysis", true);
             analysisIntervalTicks = builder.comment("How often to dispatch parallel entity analysis. Default: five seconds.").defineInRange("analysisIntervalTicks", 100, 20, 20 * 60);
             maxEntitiesPerAnalysis = builder.comment("Maximum entity snapshots to process per analysis pass.").defineInRange("maxEntitiesPerAnalysis", 2048, 1, 100000);
-            entityBatchSize = builder.comment("How many entity snapshots each worker task receives.").defineInRange("entityBatchSize", 256, 1, 8192);
+            entityBatchSize = builder.comment("Preferred snapshots per task. Large passes use larger batches to fit the bounded queue.").defineInRange("entityBatchSize", 256, 1, 8192);
             builder.pop();
 
             builder.push("entityPressureGuard");

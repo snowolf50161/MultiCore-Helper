@@ -2,6 +2,12 @@
 
 Each Minecraft/loader edition has its own release history and independent mod version. See the [release archive](https://github.com/snowolf50161/MultiCore-Helper/releases) and [version catalog](docs/versions.md) for edition-specific changes.
 
+## NeoForge 1.21.1 — 1.0.8
+
+- Fixed manual and automatic cleanup removing entities while iterating the live collection (#3).
+- Prevented incomplete snapshot results with small batches. Disabling the mod now stops periodic analysis, pressure warnings and automatic cleanup (#4).
+- Corrected the F3 and worker descriptions. No global ForkJoin or Netty tuning is applied.
+
 ## Fabric 1.20.1 — 1.1.0
 
 - First standalone Fabric build for Minecraft 1.20.1 on Java 17.

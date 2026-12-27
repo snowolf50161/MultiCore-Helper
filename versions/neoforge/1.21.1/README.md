@@ -15,6 +15,9 @@ Features:
 - Manual cleanup for dropped items and XP orbs.
 - CPU Core creative item and join-world advancement.
 
+Snapshot analysis is diagnostic; it does not offload vanilla world ticking or accelerate world initialization.
+`cpu.enabled = false` disables periodic server analysis, pressure warnings and automatic cleanup; explicit admin commands remain available. Automatic cleanup is off by default.
+
 Commands:
 
 ```text
@@ -32,5 +35,5 @@ gradlew.bat build
 Output:
 
 ```text
-build/libs/multicore-helper-neoforge-1.21.1-1.0.7.jar
+build/libs/multicore-helper-neoforge-1.21.1-1.0.8.jar
 ```

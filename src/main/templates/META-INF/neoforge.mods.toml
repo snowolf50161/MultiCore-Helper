@@ -15,7 +15,7 @@ loaderVersion="${loader_version_range}" #mandatory
 license="${mod_license}"
 
 # A URL to refer people to when problems occur with this mod
-issueTrackerURL="https://www.curseforge.com/minecraft/mc-mods/multicore-helper"
+issueTrackerURL="https://github.com/snowolf50161/MultiCore-Helper/issues"
 
 # A list of mods - how many allowed here is determined by the individual mod loader
 [[mods]] #mandatory
@@ -46,11 +46,9 @@ authors="snowolf50161"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-CPU utility features for Minecraft 1.21.1 NeoForge modpacks.
-
-This mod creates a capped low-priority worker thread pool for safe background snapshot analysis, reports CPU usage in
-F3, and adds entity pressure diagnostics and cleanup tools. It does not move Minecraft world ticking off the
-main server thread.
+Entity-pressure diagnostics and cleanup tools for Minecraft 1.21.1 NeoForge.
+A capped worker pool analyzes snapshots. The optional F3 overlay shows logical processor count and Helper worker
+activity, not CPU utilization. This edition does not tune global JVM/Netty pools or parallelize the world tick.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

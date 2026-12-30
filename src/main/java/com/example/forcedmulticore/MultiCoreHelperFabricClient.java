@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
 
 public final class MultiCoreHelperFabricClient implements ClientModInitializer {
-    private static final String VERSION = "1.0.3";
+    private static final String VERSION = "1.0.4";
     private static boolean showF3Info;
 
     public static boolean isF3InfoEnabled() {
@@ -33,6 +33,11 @@ public final class MultiCoreHelperFabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 showF3Info = !showF3Info;
+            }
+            if (client.player != null && PlayClock.checkLocalNight()
+                    && client.getConnection() != null
+                    && client.getConnection().getCommands().getRoot().getChild("mch_night_check") != null) {
+                client.getConnection().sendCommand("mch_night_check");
             }
             ClientUpdateChecker.Result update = client.player == null ? null : updateChecker.poll();
             if (update != null) {

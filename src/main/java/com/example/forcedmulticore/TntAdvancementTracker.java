@@ -40,7 +40,7 @@ final class TntAdvancementTracker {
         }
     }
 
-    private static void grant(net.minecraft.server.level.ServerLevel level, ServerPlayer player, String path) {
+    static void grant(net.minecraft.server.level.ServerLevel level, ServerPlayer player, String path) {
         AdvancementHolder advancement = level.getServer().getAdvancements()
                 .get(Identifier.fromNamespaceAndPath(MultiCoreHelperFabric.MOD_ID, path));
         if (advancement != null) {

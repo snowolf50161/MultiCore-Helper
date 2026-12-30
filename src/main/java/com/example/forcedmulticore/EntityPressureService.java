@@ -51,6 +51,7 @@ final class EntityPressureService {
                 }
                 if (value instanceof Entity) {
                     Entity entity = (Entity) value;
+                    if (entity.isDead) continue;
                     snapshots.add(new EntitySnapshot(entity.getClass().getName(), isLooseEntity(entity)));
                 }
             }
@@ -70,7 +71,7 @@ final class EntityPressureService {
                     cleanedCount.addAndGet(removed);
                     return removed;
                 }
-                if (value instanceof Entity && isLooseEntity((Entity) value)) {
+                if (value instanceof Entity && !((Entity) value).isDead && isLooseEntity((Entity) value)) {
                     ((Entity) value).setDead();
                     removed++;
                 }

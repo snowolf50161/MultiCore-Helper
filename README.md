@@ -1,13 +1,14 @@
-# MultiCore Helper — forge 1.12.2
+# MultiCore Helper — Forge 1.12.2
 
-Mod version **1.0.6** · Java **8** · Author **snowolf50161**
+Safe adaptive CPU helper for Minecraft Forge 1.12.2.
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.12.2-v1.0.6) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+- Uses a bounded, low-priority adaptive worker pool (1–4 threads).
+- Never changes the global ForkJoinPool or Netty thread settings.
+- Captures world data on the server thread and analyzes snapshots in the background.
+- Reports entity pressure and can clean loose item/XP entities by command.
+- Adds optional F3 CPU information, toggled with a configurable key (F8 by default).
+- Includes the CPU Core item, advancement, icon, and English/Traditional Chinese/Simplified Chinese translations.
 
-This branch contains only the 1.12.2 forge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+Commands: `/multicorecpu status`, `/multicorecpu entities`, `/multicorecpu cleanup`.
+Current release: `1.0.6`. The title menu includes a local project icon beside the bottom button row (omitted when cramped), with a localized tooltip and mandatory external-link confirmation. See [CHANGELOG.md](CHANGELOG.md).
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
-
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
-
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.

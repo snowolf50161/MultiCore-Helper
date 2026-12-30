@@ -10,3 +10,5 @@ advancements.forcedmulticore.oh_no.title=OH NOOOOOO!
 advancements.forcedmulticore.oh_no.description=这不在性能测试计划里。
 message.forcedmulticore.update_available=[MultiCore Helper] 有可用更新：%s -> %s。CurseForge：
 menu.forcedmulticore.project=MultiCore Helper 项目 | snowolf50161 | CurseForge
+advancements.forcedmulticore.no_surprises.title=毫无意外
+advancements.forcedmulticore.no_surprises.description=你的电脑没事。那你呢？

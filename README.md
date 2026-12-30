@@ -1,13 +1,29 @@
-# MultiCore Helper — neoforge 26.3
 
-Mod version **1.0.2** · Java **25** · Author **snowolf50161**
+Installation information
+=======
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/neoforge-26.3-v1.0.2) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+MultiCore Helper 1.0.2 for NeoForge 26.3.
+Release JAR: `build/libs/multicore-helper-neoforge-26.3-1.0.2.jar`.
+See [CHANGELOG.md](CHANGELOG.md) for the confirmed-link menu icon port.
 
-This branch contains only the 26.3 neoforge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+This template repository can be directly cloned to get you started with a new
+mod. Simply create a new repository cloned from this one, by following the
+instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
+Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
 
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
+If at any point you are missing libraries in your IDE, or you've run into problems you can
+run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
+{this does not affect your code} and then start the process again.
 
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.
+Mapping Names:
+============
+By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
+in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
+license. For the latest license text, refer to the mapping file itself, or the reference copy here:
+https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+
+Additional Resources: 
+==========
+Community Documentation: https://docs.neoforged.net/  
+NeoForged Discord: https://discord.neoforged.net/

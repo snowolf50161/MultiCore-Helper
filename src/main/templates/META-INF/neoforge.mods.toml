@@ -30,7 +30,7 @@ displayName="${mod_name}" #mandatory
 displayURL="https://www.curseforge.com/minecraft/mc-mods/multicore-helper"
 
 # A file name (in the root of the mod JAR) containing a logo for display
-logoFile="forcedmulticore.png"
+iconFile="forcedmulticore.png"
 
 # A text field displayed in the mod UI
 credits="Built for the Minecraft community"

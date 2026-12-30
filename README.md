@@ -1,13 +1,26 @@
-# MultiCore Helper — forge 1.19.4
+# MultiCore Helper — Forge 1.19.4
 
-Mod version **1.0.2** · Java **17** · Author **snowolf50161**
+Version 1.0.2. Author: snowolf50161. Java 17, Minecraft 1.19.4, Forge 45.1.0 through 45.x. Independent port of the Forge 1.20.1 safe-mode branch; not Fabric, NeoForge, Paper or Folia.
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.19.4-v1.0.2) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+Includes a local project-icon link aligned to the title screen's bottom button row. Clicking opens an external-link confirmation before visiting CurseForge. No donation link or remote artwork. Custom menu layouts without room on that row omit the icon.
 
-This branch contains only the 1.19.4 forge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+## Retained features
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
+- Low-priority bounded background entity snapshot analysis; world access remains on the server thread.
+- Adaptive worker target, maximum four Helper workers. No global ForkJoin/Netty tuning.
+- Configurable F8 key toggles Helper information in the F3 debug display (this port retains the existing debug-display behavior, not a new movable HUD).
+- Status and entity-pressure commands: `/multicorecpu status`, `/multicorecpu entities`. Permission-level-2 `/multicorecpu cleanup` deletes loose items and XP orbs; use intentionally.
+- Automatic cleanup remains disabled by default.
+- Player-owned TNT advancements and the CPU core creative-tab icon; English, Traditional and Simplified Chinese resources.
+- Optional client update check filtered to Forge 1.19.4; no automatic mod installation.
 
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
+## Build
 
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.
+Select a Java 17 JDK, then `./gradlew.bat build --max-workers=2`.
+Release: `build/libs/multicore-helper-forge-1.19.4-1.0.2.jar`. Previous 1.0.0 and 1.0.1 are retained.
+
+## Port-specific changes
+
+Forge 1.19.4 uses `CreativeModeTabEvent.Register` rather than the 1.20.1 creative-tab registry. Command success messages accept `Component` directly. Resource pack format is 12. Minecraft dependency is restricted to `[1.19.4,1.20)`.
+
+Only the project-local `run` directory is used for tests. No existing game installation or production world is modified. The user explicitly accepted Minecraft EULA solely for this isolated Forge 1.19.4 test server on 2026-10-29. Runtime verification results are recorded separately; compilation alone does not establish gameplay compatibility or performance improvement.

@@ -58,7 +58,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Mod(ForcedMultiCoreMod.MOD_ID)
 public final class ForcedMultiCoreMod {
     public static final String MOD_ID = "forcedmulticore";
-    public static final String VERSION = "1.0.9";
+    public static final String VERSION = "1.0.10";
     private static final String FORK_JOIN_PARALLELISM = "java.util.concurrent.ForkJoinPool.common.parallelism";
     private static final String NETTY_EVENT_LOOP_THREADS = "io.netty.eventLoopThreads";
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
@@ -112,6 +112,7 @@ public final class ForcedMultiCoreMod {
 
     @SubscribeEvent
     public void onServerStarting(FMLServerStartingEvent event) {
+        PlayClock.stop();
         serverActive = false;
         lastReport = applyTuning();
         rebuildWorkerPool(lastReport.workerThreads);
@@ -122,6 +123,7 @@ public final class ForcedMultiCoreMod {
 
     @SubscribeEvent
     public void onServerStopping(FMLServerStoppingEvent event) {
+        PlayClock.stop();
         serverActive = false;
         shutdownWorkerPool();
     }
@@ -224,6 +226,11 @@ public final class ForcedMultiCoreMod {
                 return;
             }
             net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+            if (minecraft.player != null && PlayClock.checkLocalNight()
+                    && minecraft.getConnection() != null
+                    && minecraft.getConnection().getCommandDispatcher().getRoot().getChild("mch_night_check") != null) {
+                minecraft.player.sendChatMessage("/mch_night_check");
+            }
             ClientUpdateChecker.Result update = minecraft.player == null ? null : UPDATE_CHECKER.poll();
             if (update != null) {
                 net.minecraft.util.text.IFormattableTextComponent message =
@@ -249,6 +256,18 @@ public final class ForcedMultiCoreMod {
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSource> dispatcher = event.getDispatcher();
+        // Advertise the client-local night check only after server-verified play time.
+        dispatcher.register(Commands.literal("mch_night_check")
+                .requires(source -> source.getEntity() instanceof net.minecraft.entity.player.ServerPlayerEntity
+                        && PlayClock.ready(((net.minecraft.entity.player.ServerPlayerEntity) source.getEntity()).getUniqueID()))
+                .executes(context -> {
+                    net.minecraft.entity.player.ServerPlayerEntity player = (net.minecraft.entity.player.ServerPlayerEntity) context.getSource().getEntity();
+                    if (!PlayClock.ready(player.getUniqueID())) return 0;
+                    TntAdvancementTracker.grant(player, "no_surprises");
+                    PlayClock.finish(player.getUniqueID());
+                    context.getSource().getServer().getCommandManager().send(player);
+                    return 1;
+                }));
         dispatcher.register(Commands.literal("multicorecpu")
                 .requires(source -> source.hasPermissionLevel(2))
                 .then(Commands.literal("status")
@@ -290,6 +309,21 @@ public final class ForcedMultiCoreMod {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return;
+        }
+
+        if (serverTicks % 20 == 0) {
+            java.util.Set<java.util.UUID> present = new java.util.HashSet<>();
+            for (Object entry : server.getPlayerList().getPlayers()) {
+                net.minecraft.entity.player.ServerPlayerEntity player = (net.minecraft.entity.player.ServerPlayerEntity) entry;
+                java.util.UUID id = player.getUniqueID();
+                if (!present.add(id)) continue;
+                PlayClock clock = PlayClock.second(id);
+                if (PlayClock.eligible(id) && !clock.notified) {
+                    clock.notified = true;
+                    server.getCommandManager().send(player);
+                }
+            }
+            PlayClock.retain(present);
         }
 
         if (CONFIG.entityPressureGuard.get() && serverTicks % CONFIG.entityPressureIntervalTicks.get() == 0) {
@@ -394,6 +428,7 @@ public final class ForcedMultiCoreMod {
         AtomicInteger looseEntities = new AtomicInteger();
 
         server.getWorlds().forEach(world -> world.getEntities().forEach(entity -> {
+            if (!entity.isAlive()) return;
             totalEntities.incrementAndGet();
             if (isLooseEntity(entity)) {
                 looseEntities.incrementAndGet();
@@ -412,15 +447,30 @@ public final class ForcedMultiCoreMod {
     }
 
     private static int cleanupLooseEntities(MinecraftServer server, int maxToRemove) {
-        AtomicInteger removed = new AtomicInteger();
-        server.getWorlds().forEach(world -> world.getEntities().forEach(entity -> {
-            if (removed.get() >= maxToRemove || !isLooseEntity(entity)) {
-                return;
+        List<Entity> candidates = new ArrayList<>();
+        collect:
+        for (net.minecraft.world.server.ServerWorld level : server.getWorlds()) {
+            java.util.Iterator<Entity> entities = level.getEntities().iterator();
+            while (entities.hasNext()) {
+                Entity entity = entities.next();
+                if (candidates.size() >= maxToRemove) {
+                    break collect;
+                }
+                if (isLooseEntity(entity) && entity.isAlive()) {
+                    candidates.add(entity);
+                }
             }
-            entity.remove();
-            removed.incrementAndGet();
-        }));
-        return removed.get();
+        }
+        // Discard mutates the live entity lookup; no lookup iterator is active here.
+        int removed = 0;
+        for (Entity entity : candidates) {
+            if (entity.isAlive()) {
+                entity.remove();
+                removed++;
+            }
+        }
+        return removed;
+
     }
 
     private static boolean isLooseEntity(Entity entity) {

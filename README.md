@@ -1,15 +1,39 @@
-# MultiCore Helper — neoforge 1.21.1
+# MultiCore Helper NeoForge 1.21.1
 
-Mod version **1.0.8** · Java **21** · Author **snowolf50161**
+Minecraft version: `1.21.1`
+Loader: `NeoForge`
+NeoForge version: `21.1.228`
+Java version: `21`
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/neoforge-1.21.1-v1.0.8) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+Features:
 
-This branch contains only the 1.21.1 neoforge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+- Worker-thread background snapshot processing.
+- Adaptive Helper worker count from 1 to the safe maximum according to batch load.
+- F3 display for logical CPU count and Helper worker activity.
+- Safe mode that leaves global ForkJoinPool and Netty settings unchanged.
+- Entity pressure diagnostics.
+- Manual cleanup for dropped items and XP orbs.
+- CPU Core creative item and join-world advancement.
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
+Snapshot analysis is diagnostic; it does not offload vanilla world ticking or accelerate world initialization.
+`cpu.enabled = false` disables periodic server analysis, pressure warnings and automatic cleanup; explicit admin commands remain available. Automatic cleanup is off by default.
 
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
+Commands:
 
-F3 shows logical CPU count and worker activity, not CPU usage. Workers do not accelerate world initialization or run vanilla ticks. Legacy global tuning settings are inactive.
+```text
+/multicorecpu status
+/multicorecpu entities
+/multicorecpu cleanup
+```
 
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.
+Build with Java 21:
+
+```text
+gradlew.bat build
+```
+
+Output:
+
+```text
+build/libs/multicore-helper-neoforge-1.21.1-1.0.8.jar
+```

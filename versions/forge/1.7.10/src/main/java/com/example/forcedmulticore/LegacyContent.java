@@ -12,6 +12,7 @@ final class LegacyContent {
     static Item cpuCoreItem;
     static Achievement fineAchievement;
     static Achievement ohMyPcAchievement;
+    static Achievement noSurprises;
     static Achievement ohNoAchievement;
 
     private static final CreativeTabs TAB = new CreativeTabs(MultiCoreHelperLegacy.MOD_ID) {
@@ -53,6 +54,10 @@ final class LegacyContent {
                 0,
                 new ItemStack(net.minecraft.init.Blocks.tnt),
                 fineAchievement).registerStat();
+        noSurprises = new Achievement(
+                "achievement.forcedmulticore.no_surprises", "forcedmulticore.no_surprises",
+                0, 2, new ItemStack(net.minecraft.init.Items.clock), fineAchievement)
+                .setSpecial().registerStat();
         ohNoAchievement = new Achievement(
                 "achievement." + MultiCoreHelperLegacy.MOD_ID + ".oh_no",
                 MultiCoreHelperLegacy.MOD_ID + ".oh_no",
@@ -61,6 +66,6 @@ final class LegacyContent {
                 new ItemStack(net.minecraft.init.Blocks.tnt),
                 ohMyPcAchievement).setSpecial().registerStat();
         AchievementPage.registerAchievementPage(new AchievementPage(
-                MultiCoreHelperLegacy.MOD_NAME, fineAchievement, ohMyPcAchievement, ohNoAchievement));
+                MultiCoreHelperLegacy.MOD_NAME, fineAchievement, ohMyPcAchievement, ohNoAchievement, noSurprises));
     }
 }

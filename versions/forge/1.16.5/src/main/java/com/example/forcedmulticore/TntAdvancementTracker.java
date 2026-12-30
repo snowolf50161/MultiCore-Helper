@@ -41,7 +41,7 @@ final class TntAdvancementTracker {
         }
     }
 
-    private static void grant(ServerPlayerEntity player, String path) {
+    static void grant(ServerPlayerEntity player, String path) {
         Advancement advancement = player.getServer().getAdvancementManager()
                 .getAdvancement(new ResourceLocation(ForcedMultiCoreMod.MOD_ID, path));
         if (advancement != null) {

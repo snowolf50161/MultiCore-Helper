@@ -1,0 +1,23 @@
+{
+  "parent": "forcedmulticore:fine_ill_do_it_myself",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.forcedmulticore.no_surprises.title"
+    },
+    "description": {
+      "translate": "advancements.forcedmulticore.no_surprises.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "ignited": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

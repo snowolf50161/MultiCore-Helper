@@ -13,7 +13,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import org.lwjgl.input.Keyboard;
 
 @SideOnly(Side.CLIENT)
-final class LegacyDebugOverlay {
+public final class LegacyDebugOverlay {
     private static final KeyBinding TOGGLE_KEY = new KeyBinding(
             "key.forcedmulticore.toggle_debug", Keyboard.KEY_F8, "key.categories.forcedmulticore");
 

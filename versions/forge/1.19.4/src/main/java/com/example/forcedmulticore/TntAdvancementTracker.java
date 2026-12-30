@@ -40,7 +40,7 @@ final class TntAdvancementTracker {
         }
     }
 
-    private static void grant(ServerPlayer player, String path) {
+    static void grant(ServerPlayer player, String path) {
         Advancement advancement = player.server.getAdvancements()
                 .getAdvancement(new ResourceLocation(MultiCoreHelperForge.MOD_ID, path));
         if (advancement != null) {

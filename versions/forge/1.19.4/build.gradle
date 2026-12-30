@@ -4,7 +4,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '1.0.2'
+version = '1.0.3'
 group = 'com.example.forcedmulticore'
 base {
     archivesName = 'multicore-helper-forge-1.19.4'

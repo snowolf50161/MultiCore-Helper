@@ -1,4 +1,6 @@
 {
+  "advancements.forcedmulticore.no_surprises.title": "毫無意外",
+  "advancements.forcedmulticore.no_surprises.description": "你的電腦沒事。那你呢？",
   "menu.forcedmulticore.project": "MultiCore Helper 專案 — snowolf50161 — CurseForge",
   "itemGroup.forcedmulticore": "MultiCore Helper",
   "item.forcedmulticore.cpu_core": "CPU 核心",

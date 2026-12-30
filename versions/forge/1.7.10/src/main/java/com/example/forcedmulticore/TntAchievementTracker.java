@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-final class TntAchievementTracker {
+public final class TntAchievementTracker {
     private static final long WINDOW_MS = 4000L;
     private static final int CHAIN_COUNT = 8;
     private final Map<UUID, ArrayDeque<Long>> ignitions = new HashMap<UUID, ArrayDeque<Long>>();

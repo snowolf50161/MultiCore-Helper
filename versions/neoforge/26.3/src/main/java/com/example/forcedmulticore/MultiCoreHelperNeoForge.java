@@ -62,7 +62,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Mod(MultiCoreHelperNeoForge.MOD_ID)
 public final class MultiCoreHelperNeoForge {
     public static final String MOD_ID = "forcedmulticore";
-    public static final String VERSION = "1.0.2";
+    public static final String VERSION = "1.0.3";
 
     private static final String FORK_JOIN_PARALLELISM = "java.util.concurrent.ForkJoinPool.common.parallelism";
     private static final String NETTY_EVENT_LOOP_THREADS = "io.netty.eventLoopThreads";
@@ -115,13 +115,14 @@ public final class MultiCoreHelperNeoForge {
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            lastReport = applyTuning();
-            LOGGER.info("[MultiCore Helper] {}", lastReport.toLogLine());
+            // SYNCED configuration is available when the server starts, not during common setup.
+            LOGGER.info("[MultiCore Helper] Ready; worker tuning will initialize at server startup.");
         });
     }
 
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
+        PlayClock.stop();
         serverActive = false;
         lastReport = applyTuning();
         rebuildWorkerPool(lastReport.workerThreads);
@@ -132,6 +133,7 @@ public final class MultiCoreHelperNeoForge {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
+        PlayClock.stop();
         serverActive = false;
         shutdownWorkerPool();
     }
@@ -194,6 +196,18 @@ public final class MultiCoreHelperNeoForge {
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+        // Advertise the client-local night check only after server-verified play time.
+        dispatcher.register(Commands.literal("mch_night_check")
+                .requires(source -> source.getEntity() instanceof net.minecraft.server.level.ServerPlayer
+                        && PlayClock.ready(((net.minecraft.server.level.ServerPlayer) source.getEntity()).getUUID()))
+                .executes(context -> {
+                    net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) context.getSource().getEntity();
+                    if (!PlayClock.ready(player.getUUID())) return 0;
+                    TntAdvancementTracker.grant(player, "no_surprises");
+                    PlayClock.finish(player.getUUID());
+                    context.getSource().getServer().getCommands().sendCommands(player);
+                    return 1;
+                }));
         dispatcher.register(Commands.literal("multicorecpu")
                 .then(Commands.literal("status")
                         .executes(context -> sendStatus(context.getSource())))
@@ -262,6 +276,11 @@ public final class MultiCoreHelperNeoForge {
         @SubscribeEvent
         public static void onClientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
             net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+            if (minecraft.player != null && PlayClock.checkLocalNight()
+                    && minecraft.getConnection() != null
+                    && minecraft.getConnection().getCommands().getRoot().getChild("mch_night_check") != null) {
+                minecraft.getConnection().sendCommand("mch_night_check");
+            }
             ClientUpdateChecker.Result update = minecraft.player == null ? null : UPDATE_CHECKER.poll();
             if (update != null) {
                 minecraft.player.sendSystemMessage(
@@ -303,6 +322,21 @@ public final class MultiCoreHelperNeoForge {
         }
         serverTicks++;
         MinecraftServer server = event.getServer();
+
+        if (serverTicks % 20 == 0) {
+            java.util.Set<java.util.UUID> present = new java.util.HashSet<>();
+            for (Object entry : server.getPlayerList().getPlayers()) {
+                net.minecraft.server.level.ServerPlayer player = (net.minecraft.server.level.ServerPlayer) entry;
+                java.util.UUID id = player.getUUID();
+                if (!present.add(id)) continue;
+                PlayClock clock = PlayClock.second(id);
+                if (PlayClock.eligible(id) && !clock.notified) {
+                    clock.notified = true;
+                    server.getCommands().sendCommands(player);
+                }
+            }
+            PlayClock.retain(present);
+        }
 
         if (CONFIG.entityPressureGuard.get() && serverTicks % CONFIG.entityPressureIntervalTicks.get() == 0) {
             EntityPressureReport pressure = inspectEntityPressure(server);
@@ -416,15 +450,27 @@ public final class MultiCoreHelperNeoForge {
     }
 
     private static int cleanupLooseEntities(MinecraftServer server, int maxToRemove) {
-        AtomicInteger removed = new AtomicInteger();
-        server.getAllLevels().forEach(level -> level.getAllEntities().forEach(entity -> {
-            if (removed.get() >= maxToRemove || !isLooseEntity(entity)) {
-                return;
+        List<Entity> candidates = new ArrayList<>();
+        collect:
+        for (var level : server.getAllLevels()) {
+            for (Entity entity : level.getAllEntities()) {
+                if (candidates.size() >= maxToRemove) {
+                    break collect;
+                }
+                if (isLooseEntity(entity) && !entity.isRemoved()) {
+                    candidates.add(entity);
+                }
             }
-            entity.discard();
-            removed.incrementAndGet();
-        }));
-        return removed.get();
+        }
+        // Discard mutates the live entity lookup; no lookup iterator is active here.
+        int removed = 0;
+        for (Entity entity : candidates) {
+            if (!entity.isRemoved()) {
+                entity.discard();
+                removed++;
+            }
+        }
+        return removed;
     }
 
     private static boolean isLooseEntity(Entity entity) {

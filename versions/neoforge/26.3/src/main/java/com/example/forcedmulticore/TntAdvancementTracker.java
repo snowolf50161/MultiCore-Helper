@@ -40,7 +40,7 @@ final class TntAdvancementTracker {
         }
     }
 
-    private static void grant(ServerPlayer player, String path) {
+    static void grant(ServerPlayer player, String path) {
         AdvancementHolder advancement = player.level().getServer().getAdvancements()
                 .get(Identifier.fromNamespaceAndPath(MultiCoreHelperNeoForge.MOD_ID, path));
         if (advancement != null) {

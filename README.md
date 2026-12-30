@@ -1,13 +1,13 @@
-# MultiCore Helper — forge 26.2
+# MultiCore Helper — Forge 26.2
 
-Mod version **1.0.0** · Java **25** · Author **snowolf50161**
+Independent Minecraft 26.2 / Forge 65.1.6 project. Mod version: 1.0.0. Requires Java 25 JDK for building.
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-26.2-v1.0.0) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+Build on Windows: `gradlew.bat build` with JAVA_HOME pointing to a Java 25 JDK.
 
-This branch contains only the 26.2 forge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+Preserves the Forge edition's capped background snapshot analysis, adaptive worker count, diagnostics, configurable debug overlay, update notifications, TNT advancements, local project-menu icon and snowolf50161 author credit. Background workers do not turn Minecraft's world tick into a parallel engine. Performance gains depend on workload.
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
+Use a separate instance and back up worlds before deployment. See VALIDATION.md for actual test results and limitations. Do not install development tests into a production world.
 
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
+Project: https://www.curseforge.com/minecraft/mc-mods/multicore-helper
 
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.
+License: MIT. Author: snowolf50161.

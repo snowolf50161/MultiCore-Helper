@@ -1,13 +1,13 @@
-# MultiCore Helper — forge 1.7.10
+# MultiCore Helper Forge 1.7.10
 
-Mod version **1.0.8** · Java **8** · Author **snowolf50161**
+Legacy Forge 1.7.10 CPU utility mod for large modpacks.
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.7.10-v1.0.8) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+Commands:
 
-This branch contains only the 1.7.10 forge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+- `/multicorecpu status`
+- `/multicorecpu entities`
+- `/multicorecpu cleanup`
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
+This mod does not fully parallelize Minecraft's main world tick. It creates a real worker pool for safe immutable snapshot processing and provides entity pressure tools for old heavy packs.
+Current release: `1.7.10-1.0.8`. The title menu includes a local project icon beside the bottom button row (omitted when cramped), with a localized tooltip and mandatory external-link confirmation. See [CHANGELOG.md](CHANGELOG.md).
 
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
-
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.

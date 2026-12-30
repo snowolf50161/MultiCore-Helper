@@ -21,7 +21,7 @@ import java.util.List;
 public final class MultiCoreHelperLegacy {
     public static final String MOD_ID = "forcedmulticore";
     public static final String MOD_NAME = "MultiCore Helper";
-    public static final String VERSION = "1.7.10-1.0.8";
+    public static final String VERSION = "1.7.10-1.0.9";
     static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
     private CommonConfig config = CommonConfig.defaults();
@@ -32,6 +32,7 @@ public final class MultiCoreHelperLegacy {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        NightCheck.init();
         config = CommonConfig.load(event.getSuggestedConfigurationFile());
         LegacyContent.register();
     }
@@ -48,6 +49,7 @@ public final class MultiCoreHelperLegacy {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        PlayClock.stop();
         serverActive = false;
         workers.shutdown();
         workers = WorkerManager.start(config, LOGGER);
@@ -59,6 +61,7 @@ public final class MultiCoreHelperLegacy {
 
     @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
+        PlayClock.stop();
         serverActive = false;
         workers.shutdown();
         workers = WorkerManager.notStarted(LOGGER);
@@ -83,6 +86,19 @@ public final class MultiCoreHelperLegacy {
         }
 
         serverTicks++;
+        if (serverTicks % 20 == 0) {
+            java.util.Set<java.util.UUID> present = new java.util.HashSet<>();
+            for (Object entry : server.getConfigurationManager().playerEntityList) {
+                net.minecraft.entity.player.EntityPlayerMP player = (net.minecraft.entity.player.EntityPlayerMP) entry;
+                java.util.UUID id = player.getUniqueID();
+                if (!present.add(id)) continue;
+                PlayClock clock = PlayClock.second(id);
+                if (PlayClock.eligible(id)) {
+                    NightCheck.tick(player, clock, serverTicks % 1200 == 0);
+                }
+            }
+            PlayClock.retain(present);
+        }
         handleEntityPressure(server);
         dispatchBackgroundAnalysis(server);
     }

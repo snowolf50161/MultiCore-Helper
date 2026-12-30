@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class MultiCoreHelperFabric implements ModInitializer {
     public static final String MOD_ID = "forcedmulticore";
     private static final com.example.forcedmulticore.api.v1.ReadonlyTaskService COMPUTE =
-            new com.example.forcedmulticore.api.v1.ReadonlyTaskService("1.1.0", 2, 4);
+            new com.example.forcedmulticore.api.v1.ReadonlyTaskService("1.1.1", 2, 4);
 
     public static com.example.forcedmulticore.api.v1.HelperComputeService computeService() {
         return COMPUTE;
@@ -108,6 +108,7 @@ public final class MultiCoreHelperFabric implements ModInitializer {
     }
 
     private void onServerStarting(MinecraftServer server) {
+        PlayClock.stop();
         serverActive = false;
         lastReport = applyTuning();
         rebuildWorkerPool(lastReport.workerThreads);
@@ -118,6 +119,7 @@ public final class MultiCoreHelperFabric implements ModInitializer {
     }
 
     private void onServerStopping(MinecraftServer server) {
+        PlayClock.stop();
         serverActive = false;
         COMPUTE.stop();
         shutdownWorkerPool();
@@ -179,6 +181,18 @@ public final class MultiCoreHelperFabric implements ModInitializer {
     }
 
     private void registerCommands(CommandDispatcher<ServerCommandSource> dispatcher, net.minecraft.command.CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
+        // Advertise the client-local night check only after server-verified play time.
+        dispatcher.register(CommandManager.literal("mch_night_check")
+                .requires(source -> source.getEntity() instanceof net.minecraft.server.network.ServerPlayerEntity
+                        && PlayClock.ready(((net.minecraft.server.network.ServerPlayerEntity) source.getEntity()).getUuid()))
+                .executes(context -> {
+                    net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) context.getSource().getEntity();
+                    if (!PlayClock.ready(player.getUuid())) return 0;
+                    TntAdvancementTracker.grant(player, "no_surprises");
+                    PlayClock.finish(player.getUuid());
+                    context.getSource().getServer().getCommandManager().sendCommandTree(player);
+                    return 1;
+                }));
         dispatcher.register(CommandManager.literal("multicorecpu")
                 .then(CommandManager.literal("status")
                         .executes(context -> sendStatus(context.getSource())))
@@ -201,6 +215,21 @@ public final class MultiCoreHelperFabric implements ModInitializer {
             return;
         }
         serverTicks++;
+
+        if (serverTicks % 20 == 0) {
+            java.util.Set<java.util.UUID> present = new java.util.HashSet<>();
+            for (Object entry : server.getPlayerManager().getPlayerList()) {
+                net.minecraft.server.network.ServerPlayerEntity player = (net.minecraft.server.network.ServerPlayerEntity) entry;
+                java.util.UUID id = player.getUuid();
+                if (!present.add(id)) continue;
+                PlayClock clock = PlayClock.second(id);
+                if (PlayClock.eligible(id) && !clock.notified) {
+                    clock.notified = true;
+                    server.getCommandManager().sendCommandTree(player);
+                }
+            }
+            PlayClock.retain(present);
+        }
 
         if (CONFIG.entityPressureGuard && serverTicks % CONFIG.entityPressureIntervalTicks == 0) {
             EntityPressureReport pressure = inspectEntityPressure(server);
@@ -314,15 +343,28 @@ public final class MultiCoreHelperFabric implements ModInitializer {
     }
 
     private static int cleanupLooseEntities(MinecraftServer server, int maxToRemove) {
-        AtomicInteger removed = new AtomicInteger();
-        server.getWorlds().forEach(world -> world.iterateEntities().forEach(entity -> {
-            if (removed.get() >= maxToRemove || !isLooseEntity(entity)) {
-                return;
+        List<Entity> candidates = new ArrayList<>();
+        collect:
+        for (var level : server.getWorlds()) {
+            for (Entity entity : level.iterateEntities()) {
+                if (candidates.size() >= maxToRemove) {
+                    break collect;
+                }
+                if (isLooseEntity(entity) && !entity.isRemoved()) {
+                    candidates.add(entity);
+                }
             }
-            entity.discard();
-            removed.incrementAndGet();
-        }));
-        return removed.get();
+        }
+        // Discard mutates the live entity lookup; no lookup iterator is active here.
+        int removed = 0;
+        for (Entity entity : candidates) {
+            if (!entity.isRemoved()) {
+                entity.discard();
+                removed++;
+            }
+        }
+        return removed;
+
     }
 
     private static boolean isLooseEntity(Entity entity) {
@@ -589,8 +631,27 @@ public final class MultiCoreHelperFabric implements ModInitializer {
         }
 
         private static HelperConfig load() {
-            Properties defaults = new Properties();
-            return new HelperConfig(defaults);
+            Properties settings = new Properties();
+            java.nio.file.Path path = net.fabricmc.loader.api.FabricLoader.getInstance()
+                    .getConfigDir().resolve("forcedmulticore-cleanup.properties");
+            if (java.nio.file.Files.isRegularFile(path)) {
+                try (java.io.Reader reader = java.nio.file.Files.newBufferedReader(path)) {
+                    Properties file = new Properties();
+                    file.load(reader);
+                    // Only opt in explicitly; never apply unrelated JVM or worker settings here.
+                    int threshold = Integer.parseInt(file.getProperty("entityEmergencyThreshold", "5000"));
+                    int limit = Integer.parseInt(file.getProperty("maxAutoCleanupPerPass", "512"));
+                    if (threshold < 1 || threshold > 1000000 || limit < 1 || limit > 100000) {
+                        throw new IllegalArgumentException("Invalid cleanup limits");
+                    }
+                    settings.setProperty("entityEmergencyThreshold", Integer.toString(threshold));
+                    settings.setProperty("maxAutoCleanupPerPass", Integer.toString(limit));
+                    settings.setProperty("autoCleanupLooseEntities", file.getProperty("autoCleanupLooseEntities", "false"));
+                } catch (java.io.IOException | IllegalArgumentException ex) {
+                    LOGGER.warn("Ignoring invalid cleanup settings: " + path, ex);
+                }
+            }
+            return new HelperConfig(settings);
         }
 
         private static boolean getBoolean(Properties properties, String key, boolean defaultValue) {

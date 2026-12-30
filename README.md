@@ -1,13 +1,30 @@
-# MultiCore Helper — forge 1.20.1
+# MultiCore Helper Forge 1.20.1
 
-Mod version **1.0.9** · Java **17** · Author **snowolf50161**
+Minecraft version: `1.20.1`
+Forge version: `47.4.4`
 
-[Project home](https://github.com/snowolf50161/MultiCore-Helper) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/multicore-helper) · [Release](https://github.com/snowolf50161/MultiCore-Helper/releases/tag/forge-1.20.1-v1.0.9) · [Issues](https://github.com/snowolf50161/MultiCore-Helper/issues)
+This is the Forge 1.20.1 build of MultiCore Helper.
 
-This branch contains only the 1.20.1 forge edition at the repository root. Run `./gradlew build` (Windows: `gradlew.bat build`) with the matching JDK. Inspect build.gradle/gradle.properties for exact loader requirements. Legacy toolchains may need additional setup.
+Features:
 
-Choose the release JAR matching both Minecraft and loader. GitHub Source code archives are not installable mods. Release notes include validation limitations and SHA256. Test separately and back up worlds before deployment.
+- Worker-thread background snapshot processing.
+- Adaptive Helper worker count from 1 to the safe maximum according to batch load.
+- F3 display for logical CPU count and Helper worker activity.
+- Safe mode that leaves global ForkJoinPool and Netty settings unchanged.
+- Entity pressure diagnostics.
+- Manual cleanup for dropped items and XP orbs.
+- CPU Core creative item and join-world advancement.
 
-Workers analyze captured snapshots; this is not a fully multithreaded Minecraft engine and no universal FPS improvement is guaranteed. The F8 overlay, diagnostics and other capabilities follow this edition's implementation. Existing licensing and third-party notices apply; see LICENSE.
+Commands:
 
-The repository's main branch preserves the complete source catalog and historical monorepo commits. This branch was reorganized on 2026-12-01 without rewriting history.
+```text
+/multicorecpu status
+/multicorecpu entities
+/multicorecpu cleanup
+```
+
+Build with Java 17:
+
+```bash
+./gradlew build
+```
